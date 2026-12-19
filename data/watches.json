@@ -68,6 +68,33 @@
     }
   },
   {
+    "brand": "Casio",
+    "name": "Casio EFS-S660PB-1A",
+    "code": "EFS-S660PB-1A",
+    "value": 199,
+    "tags": [
+      "Solar",
+      "Saphirglas",
+      "Edelstahl",
+      "Chronograph",
+      "Resin"
+    ],
+    "tech": {
+      "Werk": "Quarz (Solar)",
+      "Kaliber": "Module 5334",
+      "Batterie": "Solar, 5 Monate Dunkelreserve",
+      "Material Gehäuse": "Edelstahl mit grauer Ionenbeschichtung",
+      "Material Glas": "Saphirglas",
+      "Material Band": "Resin",
+      "Wasserdichtigkeit": "100 m",
+      "Funktionen": "Chronograph (1/20 s), Tachymeter, Datum",
+      "Durchmesser": "38.3 mm",
+      "Höhe": "11.6 mm",
+      "Lug-to-Lug": "45.3 mm",
+      "Gewicht": "71 g"
+    }
+  },
+  {
     "brand": "Bering",
     "name": "Bering Solar 14440-393",
     "code": "14440-393",
@@ -113,6 +140,33 @@
       "Lug-to-Lug": "46.6 mm",
       "Bandanstoß": "20 mm",
       "Gewicht": "80 g"
+    }
+  },
+  {
+    "brand": "Casio",
+    "name": "Casio GBM-2100A-1A3ER",
+    "code": "GBM-2100A-1A3ER",
+    "value": 150,
+    "tags": [
+      "Solar",
+      "Bluetooth",
+      "G-Shock",
+      "Carbon Core Guard",
+      "Digital-Analog"
+    ],
+    "tech": {
+      "Werk": "Quarz (Tough Solar + Bluetooth)",
+      "Kaliber": "Module 5729",
+      "Batterie": "Solar",
+      "Material Gehäuse": "Carbon Core Guard",
+      "Material Glas": "Mineralglas",
+      "Material Band": "Bio-basiertes Resin",
+      "Wasserdichtigkeit": "200 m",
+      "Funktionen": "Weltzeit, Stoppuhr, Timer, 5 Alarme, Super Illuminator",
+      "Durchmesser": "45 mm",
+      "Höhe": "11.9 mm",
+      "Lug-to-Lug": "49.3 mm",
+      "Gewicht": "72 g"
     }
   },
   {
@@ -173,56 +227,29 @@
   },
   {
     "brand": "Casio",
-    "name": "Casio GBM-2100A-1A3ER",
-    "code": "GBM-2100A-1A3ER",
-    "value": 150,
-    "tags": [
-      "Solar",
-      "Bluetooth",
-      "G-Shock",
-      "Carbon Core Guard",
-      "Digital-Analog"
-    ],
-    "tech": {
-      "Werk": "Quarz (Tough Solar + Bluetooth)",
-      "Kaliber": "Module 5729",
-      "Batterie": "Solar",
-      "Material Gehäuse": "Carbon Core Guard",
-      "Material Glas": "Mineralglas",
-      "Material Band": "Bio-basiertes Resin",
-      "Wasserdichtigkeit": "200 m",
-      "Funktionen": "Weltzeit, Stoppuhr, Timer, 5 Alarme, Super Illuminator",
-      "Durchmesser": "45 mm",
-      "Höhe": "11.9 mm",
-      "Lug-to-Lug": "49.3 mm",
-      "Gewicht": "72 g"
-    }
-  },
-  {
-    "brand": "Casio",
-    "name": "Casio A130WE-7AEF",
-    "code": "A130WE-7AEF",
-    "value": 55,
+    "name": "Casio AE-1200WH-1CVEF",
+    "code": "AE-1200WH-1CVEF",
+    "value": 40,
     "tags": [
       "Digital",
-      "Retro",
+      "Weltzeit",
+      "10 Jahre Batterie",
       "Resin",
-      "Edelstahl",
-      "Edelstahlband"
+      "Budget"
     ],
     "tech": {
       "Werk": "Quarz",
-      "Kaliber": "3294",
-      "Batterie": "7 Jahre (CR2016)",
+      "Kaliber": "3299",
+      "Batterie": "10 Jahre (CR2025)",
       "Material Gehäuse": "Resin",
       "Material Glas": "Acryl",
-      "Material Band": "Edelstahl",
-      "Wasserdichtigkeit": "Spritzwassergeschützt",
-      "Funktionen": "Stoppuhr, Alarm, LED-Licht",
-      "Durchmesser": "38 mm",
-      "Höhe": "9 mm",
-      "Bandanstoß": "20 mm",
-      "Gewicht": "44 g"
+      "Material Band": "Resin",
+      "Wasserdichtigkeit": "100 m",
+      "Funktionen": "Weltzeit, Stoppuhr, Timer, 5 Alarme, LED-Licht",
+      "Durchmesser": "45 mm",
+      "Höhe": "12.5 mm",
+      "Bandanstoß": "18 mm",
+      "Gewicht": "32 g"
     }
   },
   {
@@ -254,29 +281,29 @@
   },
   {
     "brand": "Casio",
-    "name": "Casio AE-1200WH-1CVEF",
-    "code": "AE-1200WH-1CVEF",
-    "value": 40,
+    "name": "Casio A130WE-7AEF",
+    "code": "A130WE-7AEF",
+    "value": 55,
     "tags": [
       "Digital",
-      "Weltzeit",
-      "10 Jahre Batterie",
+      "Retro",
       "Resin",
-      "Budget"
+      "Edelstahl",
+      "Edelstahlband"
     ],
     "tech": {
       "Werk": "Quarz",
-      "Kaliber": "3299",
-      "Batterie": "10 Jahre (CR2025)",
+      "Kaliber": "3294",
+      "Batterie": "7 Jahre (CR2016)",
       "Material Gehäuse": "Resin",
       "Material Glas": "Acryl",
-      "Material Band": "Resin",
-      "Wasserdichtigkeit": "100 m",
-      "Funktionen": "Weltzeit, Stoppuhr, Timer, 5 Alarme, LED-Licht",
-      "Durchmesser": "45 mm",
-      "Höhe": "12.5 mm",
-      "Bandanstoß": "18 mm",
-      "Gewicht": "32 g"
+      "Material Band": "Edelstahl",
+      "Wasserdichtigkeit": "Spritzwassergeschützt",
+      "Funktionen": "Stoppuhr, Alarm, LED-Licht",
+      "Durchmesser": "38 mm",
+      "Höhe": "9 mm",
+      "Bandanstoß": "20 mm",
+      "Gewicht": "44 g"
     }
   }
 ]

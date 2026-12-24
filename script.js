@@ -79,8 +79,70 @@ async function loadData() {
     return;
   }
   renderStats();
-  renderTagChips();
-  render();
+  applyUrl({ full: true });
+  urlReady = true;
+  syncUrl();
+}
+
+/* ─── URL-Zustand ───────────────────────────────────────────── */
+// Vergleich und offene Ansicht stehen im Hash, der Tag-Filter nicht, z. B.
+// #compare=SP-5088,SP-5062-05&view=compare&watch=SP-5088
+
+let urlReady = false;
+
+function urlList(params, key) {
+  return (params.get(key) ?? '').split(',').filter(Boolean);
+}
+
+function stateUrl() {
+  const parts = [];
+  const add = (key, values) => {
+    if (values.length) parts.push(`${key}=${values.map(encodeURIComponent).join(',')}`);
+  };
+  add('compare', compareQueue);
+  if (isOpen('compareOverlay')) add('view', ['compare']);
+  if (detailCode) add('watch', [detailCode]);
+  return parts.length ? `#${parts.join('&')}` : location.pathname + location.search;
+}
+
+// push legt einen History-Eintrag für ein Overlay an, damit „Zurück“ es schließt.
+function syncUrl(mode = 'replace', overlay = null) {
+  if (!urlReady) return;
+  if (mode === 'push') {
+    history.pushState({ app: true, overlay }, '', stateUrl());
+    return;
+  }
+  const state = { ...history.state, app: true };
+  if (overlay && state.overlay) state.overlay = overlay;
+  history.replaceState(state, '', stateUrl());
+}
+
+function applyUrl({ full }) {
+  const params = new URLSearchParams(location.hash.slice(1));
+
+  if (full) {
+    compareQueue = [...new Set(urlList(params, 'compare'))]
+      .filter(c => findWatch(c))
+      .slice(-MAX_COMPARE);
+    renderTagChips();
+    render();
+  }
+
+  if (params.get('view') === 'compare' && compareQueue.length >= 2) {
+    renderCompare();
+    showOverlay('compareOverlay');
+  } else if (isOpen('compareOverlay')) {
+    hideOverlay('compareOverlay');
+  }
+
+  const watch = params.get('watch');
+  if (watch && findWatch(watch)) {
+    detailCode = watch;
+    renderDetail();
+    showOverlay('detailOverlay');
+  } else if (isOpen('detailOverlay')) {
+    hideOverlay('detailOverlay');
+  }
 }
 
 function applySystemThemePreference() {
@@ -108,9 +170,17 @@ function allTags() {
   return [...tags].sort();
 }
 
+function filterByTags(list) {
+  if (selectedTags.size === 0) return list;
+  return list.filter(w => w.tags && [...selectedTags].every(t => w.tags.includes(t)));
+}
+
 function filteredWatches() {
-  if (selectedTags.size === 0) return watches;
-  return watches.filter(w => w.tags && [...selectedTags].every(t => w.tags.includes(t)));
+  return filterByTags(watches);
+}
+
+function filteredWishlist() {
+  return filterByTags(wishlist);
 }
 
 function renderTagChips() {
@@ -220,19 +290,21 @@ function buildCard(w) {
 function render() {
   const gallery = document.getElementById('gallery');
   const list = filteredWatches();
-  gallery.innerHTML = list.length ? '' : `<p class="empty-state">Keine Uhr hat alle gewählten Tags.</p>`;
+  gallery.innerHTML = list.length ? '' : `<p class="empty-state">Keine Uhr der Sammlung hat alle gewählten Tags.</p>`;
   list.forEach(w => gallery.appendChild(buildCard(w)));
 
   updateCompareButton();
   renderCompareTray();
   renderWishlist();
+  syncUrl();
 }
 
 function renderWishlist() {
   const area = document.getElementById('wishlistArea');
-  document.getElementById('wishlistSection').hidden = wishlist.length === 0;
+  const list = filteredWishlist();
+  document.getElementById('wishlistSection').hidden = list.length === 0;
   area.innerHTML = '';
-  wishlist.forEach(w => area.appendChild(buildCard(w)));
+  list.forEach(w => area.appendChild(buildCard(w)));
 }
 
 /* ─── Vergleichsauswahl ─────────────────────────────────────── */
@@ -292,15 +364,33 @@ function isOpen(id) {
   return document.getElementById(id).classList.contains('open');
 }
 
-function openOverlay(id) {
+function openOverlay(id, mode = 'push') {
+  const wasOpen = isOpen(id);
+  showOverlay(id);
+  syncUrl(wasOpen ? 'replace' : mode, id);
+}
+
+// Wurde das Overlay per pushState geöffnet, schließt history.back() es,
+// und popstate gleicht die Ansicht an.
+function closeOverlay(id) {
+  if (history.state?.overlay === id) {
+    history.back();
+    return;
+  }
+  hideOverlay(id);
+  syncUrl();
+}
+
+function showOverlay(id) {
   const overlay = document.getElementById(id);
-  if (!overlay.classList.contains('open')) returnFocus[id] = document.activeElement;
+  if (overlay.classList.contains('open')) return;
+  returnFocus[id] = document.activeElement;
   overlay.classList.add('open');
   overlay.querySelector('.overlay-close').focus();
   syncBodyScroll();
 }
 
-function closeOverlay(id) {
+function hideOverlay(id) {
   document.getElementById(id).classList.remove('open');
   if (id === 'detailOverlay') detailCode = null;
   syncBodyScroll();
@@ -315,9 +405,10 @@ function syncBodyScroll() {
 /* ─── Detailansicht ─────────────────────────────────────────── */
 
 function detailList(w) {
-  if (wishlist.includes(w)) return wishlist;
-  const list = filteredWatches();
-  return list.includes(w) ? list : watches;
+  const [all, list] = wishlist.includes(w)
+    ? [wishlist, filteredWishlist()]
+    : [watches, filteredWatches()];
+  return list.includes(w) ? list : all;
 }
 
 function openDetail(code) {
@@ -332,10 +423,95 @@ function stepDetail(dir) {
   if (list.length < 2) return;
   const idx = list.indexOf(w);
   detailCode = list[(idx + dir + list.length) % list.length].code;
-  renderDetail();
+  renderDetail(dir);
+  syncUrl();
 }
 
-function renderDetail() {
+/* Bildzoom: Klick oder Tippen vergrößert an dieser Stelle, Bewegen verschiebt den Ausschnitt */
+
+const ZOOM_MOVE_TOLERANCE = 6;
+let zoomPointer = null;
+
+function zoomMedia() {
+  return document.querySelector('#detailContent .detail-media');
+}
+
+function isZoomed() {
+  return zoomMedia()?.classList.contains('zoomed') ?? false;
+}
+
+function setZoomOrigin(media, e) {
+  const rect = media.getBoundingClientRect();
+  const x = Math.min(100, Math.max(0, (e.clientX - rect.left) / rect.width * 100));
+  const y = Math.min(100, Math.max(0, (e.clientY - rect.top) / rect.height * 100));
+  media.style.setProperty('--zoom-x', `${x}%`);
+  media.style.setProperty('--zoom-y', `${y}%`);
+}
+
+function setZoom(on, e) {
+  const media = zoomMedia();
+  if (!media) return;
+  if (on && e) setZoomOrigin(media, e);
+  media.classList.toggle('zoomed', on);
+  media.setAttribute('aria-pressed', on);
+}
+
+function initDetailGestures() {
+  const content = document.getElementById('detailContent');
+
+  content.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.detail-media')) return;
+    zoomPointer = { x: e.clientX, y: e.clientY, moved: false };
+  });
+
+  content.addEventListener('pointermove', e => {
+    const media = e.target.closest('.detail-media');
+    if (!media?.classList.contains('zoomed')) return;
+    if (e.pointerType === 'mouse' || zoomPointer) setZoomOrigin(media, e);
+    if (zoomPointer && Math.hypot(e.clientX - zoomPointer.x, e.clientY - zoomPointer.y) > ZOOM_MOVE_TOLERANCE) {
+      zoomPointer.moved = true;
+    }
+  });
+
+  content.addEventListener('click', e => {
+    if (!e.target.closest('.detail-media')) return;
+    const dragged = zoomPointer?.moved;
+    zoomPointer = null;
+    if (!dragged) setZoom(!isZoomed(), e);
+  });
+
+  content.addEventListener('keydown', e => {
+    if (e.target.matches('.detail-media') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      setZoom(!isZoomed());
+    }
+  });
+
+  // Wischen nach links/rechts blättert, solange weder Bild noch Seite gezoomt sind
+  const inner = document.querySelector('#detailOverlay .overlay-inner');
+  let touch = null;
+
+  inner.addEventListener('touchstart', e => {
+    touch = e.touches.length === 1 && !isZoomed() && (window.visualViewport?.scale ?? 1) <= 1
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+      : null;
+  }, { passive: true });
+
+  inner.addEventListener('touchmove', e => {
+    if (e.touches.length > 1) touch = null;
+  }, { passive: true });
+
+  inner.addEventListener('touchend', e => {
+    if (!touch) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touch.x;
+    const dy = t.clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) stepDetail(dx < 0 ? 1 : -1);
+  });
+}
+
+function renderDetail(slideDir = 0) {
   const w = findWatch(detailCode);
   if (!w) return;
   const list = detailList(w);
@@ -357,8 +533,9 @@ function renderDetail() {
 
   document.getElementById('detailContent').innerHTML = `
     <div class="detail">
-      <figure class="detail-media">
-        <img src="faces/${esc(w.code)}.jpg" alt="${esc(w.name)}">
+      <figure class="detail-media${slideDir ? (slideDir > 0 ? ' slide-next' : ' slide-prev') : ''}"
+        role="button" tabindex="0" aria-pressed="false" aria-label="Bild vergrößern" title="Klicken zum Vergrößern">
+        <img src="faces/${esc(w.code)}.jpg" alt="${esc(w.name)}" draggable="false">
       </figure>
       <div class="detail-body">
         <div class="detail-head">
@@ -381,17 +558,17 @@ function renderDetail() {
     </div>
     ${list.length > 1 ? `<div class="detail-nav">
       <button class="btn-ghost" data-action="prev" aria-label="Vorherige Uhr">‹ Vorherige</button>
-      <span>${idx + 1} / ${list.length}</span>
+      <span>${idx + 1} / ${list.length}<span class="swipe-hint"> · wischen zum Blättern</span></span>
       <button class="btn-ghost" data-action="next" aria-label="Nächste Uhr">Nächste ›</button>
     </div>` : ''}`;
 }
 
 /* ─── Vergleich ─────────────────────────────────────────────── */
 
-function openCompareOverlay() {
+function openCompareOverlay(mode = 'push') {
   if (compareQueue.length < 2) return;
   renderCompare();
-  openOverlay('compareOverlay');
+  openOverlay('compareOverlay', mode);
 }
 
 function normalizeValue(v) {
@@ -411,6 +588,125 @@ function compareRows(items) {
   ];
   rows.forEach(r => r.diff = new Set(r.values.map(normalizeValue)).size > 1);
   return rows;
+}
+
+/* Größenvergleich: Draufsicht und Seitenansicht, für alle Uhren im selben Maßstab (1 Einheit = 1 mm) */
+
+const SIZE_PAD = 3;
+const SIZE_GAP = 7;
+const LUG_RATIO = 0.48;   // Bandbreite, wenn kein Bandanstoß angegeben ist
+const SHAPES = new Set(['rund', 'eckig', 'achteckig']);
+
+function parseMm(value) {
+  const m = /(\d+(?:[.,]\d+)?)\s*mm/.exec(value ?? '');
+  return m ? parseFloat(m[1].replace(',', '.')) : null;
+}
+
+function watchSize(w) {
+  const t = w.tech ?? {};
+  const d = parseMm(t['Durchmesser']);
+  if (!d) return null;
+  const l2l = parseMm(t['Lug-to-Lug']);
+  return {
+    d,
+    l2l,
+    h: parseMm(t['Höhe']),
+    lug: parseMm(t['Bandanstoß']) ?? d * LUG_RATIO,
+    length: l2l ?? d,
+    shape: SHAPES.has(t['Form']) ? t['Form'] : 'rund',
+  };
+}
+
+// Umriss in der Draufsicht. Bei eckig und achteckig ist der Durchmesser die Breite über die Flächen.
+function caseOutline(cls, cx, cy, d, shape) {
+  const n = v => +v.toFixed(2);
+  const r = d / 2;
+  if (shape === 'eckig') {
+    return `<rect class="${cls}" x="${n(cx - r)}" y="${n(cy - r)}" width="${n(d)}" height="${n(d)}" rx="${n(d * 0.16)}"/>`;
+  }
+  if (shape === 'achteckig') {
+    const R = r / Math.cos(Math.PI / 8);
+    const points = Array.from({ length: 8 }, (_, i) => {
+      const a = Math.PI / 8 + i * Math.PI / 4;
+      return `${n(cx + R * Math.cos(a))},${n(cy + R * Math.sin(a))}`;
+    });
+    return `<polygon class="${cls}" points="${points.join(' ')}" stroke-linejoin="round"/>`;
+  }
+  return `<circle class="${cls}" cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}"/>`;
+}
+
+function sizeFrame(sizes) {
+  const valid = sizes.filter(Boolean);
+  const maxH = Math.max(0, ...valid.map(s => s.h ?? 0));
+  const frame = {
+    width: Math.max(...valid.map(s => Math.max(s.d, s.length))) + SIZE_PAD * 2,
+    topHeight: Math.max(...valid.map(s => Math.max(s.d, s.length))),
+    maxH,
+    ref: valid.reduce((a, b) => (b.d > a.d ? b : a)),
+  };
+  frame.height = SIZE_PAD * 2 + frame.topHeight + (maxH ? SIZE_GAP + maxH : 0);
+  return frame;
+}
+
+function fmtMm(v) {
+  return `${v.toLocaleString('de-DE')} mm`;
+}
+
+function sizeSvg(w, s, f) {
+  const cx = f.width / 2;
+  const cy = SIZE_PAD + f.topHeight / 2;
+  const n = v => +v.toFixed(2);
+  const label = [
+    `Ø ${fmtMm(s.d)}`,
+    s.l2l ? `Lug-to-Lug ${fmtMm(s.l2l)}` : null,
+    s.h ? `Höhe ${fmtMm(s.h)}` : null,
+  ].filter(Boolean).join(', ');
+
+  let svg = `<svg class="size-svg" viewBox="0 0 ${n(f.width)} ${n(f.height)}" role="img"
+    aria-label="${esc(shortName(w))}: ${esc(label)}"><title>${esc(shortName(w))}: ${esc(label)}</title>`;
+
+  // Draufsicht: Bandanstoß, Gehäuse, gestrichelt die größte Uhr im Vergleich
+  if (s.l2l) {
+    svg += `<rect class="size-lugs" x="${n(cx - s.lug / 2)}" y="${n(cy - s.l2l / 2)}"
+      width="${n(s.lug)}" height="${n(s.l2l)}" rx="2"/>`;
+  }
+  svg += caseOutline('size-case', cx, cy, s.d, s.shape);
+  svg += caseOutline('size-dial', cx, cy, s.d * 0.72, s.shape === 'eckig' ? 'eckig' : 'rund');
+  if (f.ref.d - s.d > 0.05) {
+    svg += caseOutline('size-ref', cx, cy, f.ref.d, f.ref.shape);
+  }
+
+  // Seitenansicht auf gemeinsamer Grundlinie
+  if (f.maxH) {
+    const base = f.height - SIZE_PAD;
+    if (s.h) {
+      svg += `<rect class="size-case" x="${n(cx - s.length / 2)}" y="${n(base - s.h)}"
+        width="${n(s.length)}" height="${n(s.h)}" rx="${n(Math.min(3, s.h / 3))}"/>`;
+    }
+    if (s.h && f.maxH - s.h > 0.05) {
+      svg += `<line class="size-ref" x1="${n(SIZE_PAD)}" x2="${n(f.width - SIZE_PAD)}"
+        y1="${n(base - f.maxH)}" y2="${n(base - f.maxH)}"/>`;
+    }
+    svg += `<line class="size-base" x1="${n(SIZE_PAD)}" x2="${n(f.width - SIZE_PAD)}" y1="${n(base)}" y2="${n(base)}"/>`;
+  }
+  return svg + `</svg>`;
+}
+
+function sizeRowHtml(items) {
+  const sizes = items.map(watchSize);
+  if (sizes.filter(Boolean).length < 2) return '';
+  const frame = sizeFrame(sizes);
+
+  let html = `<tr class="is-size"><th scope="row">Größe<span class="ct-hint">maßstabsgetreu</span></th>`;
+  items.forEach((w, i) => {
+    const s = sizes[i];
+    const missing = !s ? 'Keine Maße' : [!s.l2l && 'Lug-to-Lug', !s.h && 'Höhe'].filter(Boolean).join(', ');
+    html += `<td style="--brand-color:${brandColor(w.brand)}">
+      ${s ? sizeSvg(w, s, frame) : ''}
+      ${missing ? `<span class="ct-hint">${s ? `fehlt: ${missing}` : missing}</span>` : ''}
+    </td>`;
+  });
+  return html + `</tr>`;
 }
 
 function renderCompare() {
@@ -452,6 +748,7 @@ function renderCompare() {
     </th>`;
   });
   html += `</tr></thead><tbody>`;
+  html += sizeRowHtml(items);
 
   rows.forEach(r => {
     html += `<tr class="${r.diff ? 'is-diff' : 'is-same'}"><th scope="row">${esc(r.key)}</th>`;
@@ -470,6 +767,7 @@ function renderCompare() {
   html += `</tr></tbody></table></div>
     <p class="compare-legend">
       <span class="legend-mark"></span> abweichende Werte ·
+      gestrichelt: größte Uhr im Vergleich ·
       blasse Tags haben alle Uhren gemeinsam ·
       Bild anklicken für Details
     </p>`;
@@ -506,8 +804,13 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelector('#detailContent [data-action="compare"]')?.focus();
     }
     if (action === 'open-compare') {
-      closeOverlay('detailOverlay');
-      openCompareOverlay();
+      if (isOpen('compareOverlay')) {
+        closeOverlay('detailOverlay');
+      } else {
+        // Detail-Eintrag in der History durch den Vergleich ersetzen
+        hideOverlay('detailOverlay');
+        openCompareOverlay('replace');
+      }
     }
   });
 
@@ -531,7 +834,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (isOpen('detailOverlay')) closeOverlay('detailOverlay');
+      if (isOpen('detailOverlay') && isZoomed()) setZoom(false);
+      else if (isOpen('detailOverlay')) closeOverlay('detailOverlay');
       else if (isOpen('compareOverlay')) closeOverlay('compareOverlay');
       return;
     }
@@ -541,5 +845,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  window.addEventListener('popstate', e => {
+    if (!urlReady) return;
+    // Eigene Einträge: nur Overlays angleichen, Filter und Vergleich bleiben aktuell.
+    // Von Hand geänderter Hash: alles aus der URL übernehmen.
+    applyUrl({ full: !e.state?.app });
+    syncUrl();
+  });
+
+  initDetailGestures();
   loadData();
 });

@@ -26,6 +26,7 @@
       "Wasserdichtigkeit": "150 m",
       "Leuchtmasse": "Swiss Super-LumiNova",
       "Durchmesser": "42 mm",
+      "Form": "rund",
       "Höhe": "14 mm",
       "Lug-to-Lug": "50 mm",
       "Bandanstoß": "20 mm",
@@ -60,6 +61,7 @@
       "Wasserdichtigkeit": "300 m",
       "Leuchtmasse": "Swiss Super-LumiNova",
       "Durchmesser": "42 mm",
+      "Form": "rund",
       "Höhe": "14 mm",
       "Lug-to-Lug": "50 mm",
       "Bandanstoß": "22 mm",
@@ -89,6 +91,7 @@
       "Wasserdichtigkeit": "100 m",
       "Funktionen": "Chronograph (1/20 s), Tachymeter, Datum",
       "Durchmesser": "38.3 mm",
+      "Form": "achteckig",
       "Höhe": "11.6 mm",
       "Lug-to-Lug": "45.3 mm",
       "Gewicht": "71 g"
@@ -111,7 +114,8 @@
       "Material Glas": "Saphirglas",
       "Material Band": "Edelstahl",
       "Wasserdichtigkeit": "50 m",
-      "Durchmesser": "40 mm"
+      "Durchmesser": "40 mm",
+      "Form": "rund"
     }
   },
   {
@@ -136,6 +140,7 @@
       "Wasserdichtigkeit": "200 m",
       "Funktionen": "Weltzeit, Stoppuhr, Timer, 5 Alarme",
       "Durchmesser": "46 mm",
+      "Form": "rund",
       "Höhe": "12.9 mm",
       "Lug-to-Lug": "46.6 mm",
       "Bandanstoß": "20 mm",
@@ -164,6 +169,7 @@
       "Wasserdichtigkeit": "200 m",
       "Funktionen": "Weltzeit, Stoppuhr, Timer, 5 Alarme, Super Illuminator",
       "Durchmesser": "45 mm",
+      "Form": "achteckig",
       "Höhe": "11.9 mm",
       "Lug-to-Lug": "49.3 mm",
       "Gewicht": "72 g"
@@ -192,6 +198,7 @@
       "Wasserdichtigkeit": "200 m",
       "Funktionen": "Weltzeit, Stoppuhr, Timer, 5 Alarme",
       "Durchmesser": "43 mm",
+      "Form": "eckig",
       "Höhe": "13 mm",
       "Lug-to-Lug": "48.9 mm",
       "Bandanstoß": "16 mm",
@@ -219,6 +226,7 @@
       "Wasserdichtigkeit": "100 m",
       "Funktionen": "Chronograph, Datum",
       "Durchmesser": "45 mm",
+      "Form": "rund",
       "Höhe": "10.8 mm",
       "Lug-to-Lug": "48 mm",
       "Bandanstoß": "22 mm",
@@ -247,6 +255,7 @@
       "Wasserdichtigkeit": "100 m",
       "Funktionen": "Weltzeit, Stoppuhr, Timer, 5 Alarme, LED-Licht",
       "Durchmesser": "45 mm",
+      "Form": "eckig",
       "Höhe": "12.5 mm",
       "Bandanstoß": "18 mm",
       "Gewicht": "32 g"
@@ -274,6 +283,7 @@
       "Wasserdichtigkeit": "100 m",
       "Funktionen": "Weltzeit, Stoppuhr, Timer, 5 Alarme, LED-Licht",
       "Durchmesser": "50 mm",
+      "Form": "eckig",
       "Höhe": "15.9 mm",
       "Bandanstoß": "28 mm",
       "Gewicht": "52 g"
@@ -301,6 +311,7 @@
       "Wasserdichtigkeit": "Spritzwassergeschützt",
       "Funktionen": "Stoppuhr, Alarm, LED-Licht",
       "Durchmesser": "38 mm",
+      "Form": "eckig",
       "Höhe": "9 mm",
       "Bandanstoß": "20 mm",
       "Gewicht": "44 g"

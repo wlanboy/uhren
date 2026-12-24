@@ -179,15 +179,6 @@ main {
 
 [data-theme="dark"] .hero { border: 1px solid var(--border); }
 
-.eyebrow {
-  font-size: .7rem;
-  font-weight: 600;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: #d9ab5b;
-  margin-bottom: .2rem;
-}
-
 .hero h1 {
   font-size: clamp(1.75rem, 3.6vw, 2.5rem);
   font-weight: 700;
@@ -695,6 +686,35 @@ section + section:not(.filter-bar) { margin-top: 0; }
   max-height: 72vh;
   object-fit: contain;
   mix-blend-mode: multiply;
+  transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%);
+  transition: transform .35s var(--ease);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Bildzoom */
+.detail-media {
+  position: relative;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.detail-media:focus-visible { outline-offset: -4px; }
+
+.detail-media.zoomed { cursor: zoom-out; touch-action: none; }
+.detail-media.zoomed img { transform: scale(2.4); }
+
+/* Einblenden beim Blättern */
+.detail-media.slide-next img { animation: slide-from-right .35s var(--ease); }
+.detail-media.slide-prev img { animation: slide-from-left .35s var(--ease); }
+
+@keyframes slide-from-right { from { opacity: 0; transform: translateX(40px); } }
+@keyframes slide-from-left  { from { opacity: 0; transform: translateX(-40px); } }
+
+.swipe-hint { display: none; }
+
+@media (hover: none) and (pointer: coarse) {
+  .swipe-hint { display: inline; }
 }
 
 .detail-body {
@@ -943,6 +963,58 @@ section + section:not(.filter-bar) { margin-top: 0; }
 .compare-table.only-diff tr.is-same { display: none; }
 
 .ct-missing { color: var(--text-muted); opacity: .6; }
+
+/* Größenvergleich */
+.ct-hint {
+  display: block;
+  margin-top: .2rem;
+  font-size: .7rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.compare-table tr.is-size td { vertical-align: bottom; }
+
+.size-svg {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.size-svg * { vector-effect: non-scaling-stroke; }
+
+.size-case {
+  fill: color-mix(in srgb, var(--brand-color) 18%, var(--surface));
+  stroke: var(--brand-color);
+  stroke-width: 2;
+}
+
+.size-dial {
+  fill: none;
+  stroke: color-mix(in srgb, var(--brand-color) 45%, transparent);
+  stroke-width: 1;
+}
+
+.size-lugs {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.size-ref {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+
+.size-base {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
 
 .compare-legend {
   display: flex;

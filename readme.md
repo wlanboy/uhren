@@ -1,6 +1,7 @@
 # simple website for my watches
 
-Statische Website meiner Uhrensammlung: Galerie, Filter nach Hersteller und Tags.
+Statische Website meiner Uhrensammlung mit Galerie, Tag-Filter, Wunschliste, Detailansicht und einem
+Vergleich von bis zu vier Uhren.
 
 https://wlanboy.github.io/uhren/
 
@@ -24,12 +25,20 @@ Jeder Eintrag hat folgende Felder:
 }
 ```
 
-Das `code`-Feld dient auch als Dateiname für das Zifferblatt-Foto: `faces/<code>.jpg`.
+Das `code`-Feld ist zugleich der Dateiname des Zifferblatt-Fotos unter `faces/<code>.jpg`.
 
 Der Größenvergleich in der Vergleichsansicht liest die `tech`-Felder `Durchmesser`, `Lug-to-Lug`, `Höhe` und
 `Bandanstoß`, jeweils im Format `42 mm`. Ohne `Durchmesser` fehlt die Uhr in der Zeichnung. Das Feld `Form`
 (`rund`, `eckig` oder `achteckig`) legt den Umriss fest, Standard ist `rund`. Bei eckigen und achteckigen
 Gehäusen gilt der Durchmesser als Breite über die Flächen.
+
+## Filter und Vergleich
+
+Die Tag-Chips filtern Sammlung und Wunschliste gemeinsam. Bei mehreren gewählten Tags erscheinen nur Uhren,
+die alle davon haben. Einen eigenen Filter nach Hersteller gibt es nicht, die Marke muss dafür als Tag
+eingetragen sein.
+
+Der Vergleich fasst bis zu vier Uhren. Wählt man eine fünfte, fällt die zuerst gewählte heraus.
 
 ## Links
 
@@ -46,7 +55,11 @@ Die aktuelle Liste mit Fotos, Tags und technischen Daten steht auf der Website. 
 - Eigenes Stylesheet in `style.css`
 - Daten aus lokalen JSON-Dateien
 
-## run locally
+## Lokal starten
+
+Die Seite lädt die JSON-Dateien per `fetch`, deshalb braucht sie einen Webserver. Über `file://` geöffnet
+zeigt sie nur eine Fehlermeldung.
+
 ```bash
-python3 -m http.server 8000
+uv run --no-project python -m http.server 18080
 ```
